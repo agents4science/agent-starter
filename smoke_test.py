@@ -17,7 +17,7 @@ def setup_check() -> None:
     with trace.session("week0-smoke") as t:
         reply = gateway.chat(
             [{"role": "user", "content": "Reply with exactly: SMOKE"}],
-            headers=t.headers, metadata=t.metadata, max_tokens=5)
+            headers=t.headers, metadata=t.metadata, max_tokens=256)  # room for reasoning-model preamble
         t.finish(task="week0 smoke test", result=reply)
     assert "SMOKE" in reply.upper(), f"unexpected reply: {reply!r}"
     print("ok")
