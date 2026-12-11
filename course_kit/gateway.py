@@ -18,6 +18,9 @@ def chat(messages, model=DEFAULT_MODEL, headers=None, metadata=None, **kwargs):
     """
     if not KEY:
         raise RuntimeError("set AGENTS_GATEWAY_KEY to your personal key")
+    # Reasoning models spend output tokens on thinking before the reply; a
+    # small max_tokens returns content=None with the budget consumed invisibly.
+    kwargs.setdefault("max_tokens", 2048)
     body = {"model": model, "messages": messages, **kwargs}
     if metadata:
         body["metadata"] = metadata
@@ -26,4 +29,9 @@ def chat(messages, model=DEFAULT_MODEL, headers=None, metadata=None, **kwargs):
                       headers={"Authorization": f"Bearer {KEY}", **(headers or {})},
                       json=body, timeout=120)
     r.raise_for_status()
-    return r.json()["choices"][0]["message"]["content"]
+    content = r.json()["choices"][0]["message"]["content"]
+    if content is None:
+        raise RuntimeError(
+            "model returned no text — usually max_tokens was consumed by "
+            "reasoning before the reply; retry with a larger max_tokens")
+    return content
