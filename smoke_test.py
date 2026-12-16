@@ -21,7 +21,9 @@ def setup_check() -> None:
         t.finish(task="week0 smoke test", result=reply)
     assert "SMOKE" in reply.upper(), f"unexpected reply: {reply!r}"
     print("ok")
-    print("2) trace emitted ... ok (see the course viewer, session 'week0-smoke')")
+    print("2) trace emitted ... ok "
+          "(https://traces.agents4science.dev, session 'week0-smoke'; "
+          "staff login until per-student views exist)")
     print("\nSMOKE TEST PASSED — you are ready for session 1.")
 
 
