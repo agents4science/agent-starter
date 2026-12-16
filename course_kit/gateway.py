@@ -5,9 +5,9 @@ import os
 
 import requests
 
-GATEWAY = os.environ.get("AGENTS_GATEWAY_URL", "http://localhost:4000")
+GATEWAY = os.environ.get("AGENTS_GATEWAY_URL", "https://gateway.agents4science.dev")
 KEY = os.environ.get("AGENTS_GATEWAY_KEY", "")
-DEFAULT_MODEL = os.environ.get("AGENTS_MODEL", "argonne-coder")
+DEFAULT_MODEL = os.environ.get("AGENTS_MODEL", "frontier-general")
 
 
 def chat(messages, model=DEFAULT_MODEL, headers=None, metadata=None, **kwargs):
