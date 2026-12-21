@@ -21,11 +21,15 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 
-_PHOENIX = os.environ.get("AGENTS_TRACE_URL", "http://localhost:6006/v1/traces")
+# Traces are captured server-side at the gateway; the course viewer needs no
+# client-side export. Set AGENTS_TRACE_URL (e.g. http://localhost:6006/v1/traces
+# against a local Phoenix) to also export this session's own spans.
+_PHOENIX = os.environ.get("AGENTS_TRACE_URL", "")
 _STUDENT = os.environ.get("AGENTS_STUDENT", os.environ.get("USER", "unknown"))
 
 _provider = TracerProvider(resource=Resource.create({"service.name": "cmsc35370"}))
-_provider.add_span_processor(SimpleSpanProcessor(OTLPSpanExporter(endpoint=_PHOENIX)))
+if _PHOENIX:
+    _provider.add_span_processor(SimpleSpanProcessor(OTLPSpanExporter(endpoint=_PHOENIX)))
 _tracer = _provider.get_tracer("course_kit")
 
 
