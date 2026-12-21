@@ -13,8 +13,9 @@ from course_kit import gateway, trace
 
 
 def setup_check() -> None:
+    session_name = f"week0-smoke-{gateway.KEY[-6:]}"
     print("1) gateway reachable + key valid ...", end=" ")
-    with trace.session("week0-smoke") as t:
+    with trace.session(session_name) as t:
         reply = gateway.chat(
             [{"role": "user", "content": "Reply with exactly: SMOKE"}],
             headers=t.headers, metadata=t.metadata, max_tokens=256)  # room for reasoning-model preamble
@@ -22,7 +23,7 @@ def setup_check() -> None:
     assert "SMOKE" in reply.upper(), f"unexpected reply: {reply!r}"
     print("ok")
     print("2) trace emitted ... ok "
-          "(https://traces.agents4science.dev, session 'week0-smoke'; "
+          f"(https://traces.agents4science.dev, session {session_name!r}; "
           "staff login until per-student views exist)")
     print("\nSMOKE TEST PASSED — you are ready for session 1.")
 
