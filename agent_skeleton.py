@@ -20,7 +20,7 @@ from course_kit import gateway, trace
 SYSTEM = """You solve tasks step by step. You have one tool:
   calc(expression) - evaluate a Python arithmetic expression
 Respond with EXACTLY one of:
-  THOUGHT: <reasoning>
+  PLAN: <your next step, in one short sentence>
   ACTION: calc(<expression>)
   FINAL: <answer>
 After an ACTION you will receive an OBSERVATION. Begin."""

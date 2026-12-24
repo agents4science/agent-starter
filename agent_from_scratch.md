@@ -6,7 +6,7 @@ Build a working tool-calling agent in an empty Python file, ~100 lines, no frame
 
 Your program takes a task string and returns an answer, by looping:
 
-1. **Call the model** through the course gateway (`course_kit.gateway.chat`, or any OpenAI-compatible client pointed at the gateway with your key). Maintain a message list; start it with a system prompt that defines a text protocol — the model must reply with exactly one of `THOUGHT:`, `ACTION: calc(<expr>)`, or `FINAL: <answer>`.
+1. **Call the model** through the course gateway (`course_kit.gateway.chat`, or any OpenAI-compatible client pointed at the gateway with your key). Maintain a message list; start it with a system prompt that defines a text protocol — the model must reply with exactly one of `PLAN: <your next step, in one short sentence>`, `ACTION: calc(<expr>)`, or `FINAL: <answer>`.
 2. **Detect tool requests**: if the reply contains an `ACTION:` line, parse out the expression.
 3. **Execute and feed back**: evaluate the expression (restrict `eval` — empty `__builtins__`), append the result to the conversation as `OBSERVATION: <result>`, and loop. Errors are observations too — `ERROR: ...` strings go back to the model, which is how it learns to fix its own calls.
 4. **Stop** when the reply contains `FINAL:` (return the answer) or after 8 iterations (return a give-up message). Getting this right is the actual lesson of week 1.
