@@ -25,13 +25,18 @@ def chat(messages, model=DEFAULT_MODEL, headers=None, metadata=None, **kwargs):
     if metadata:
         body["metadata"] = metadata
         body["user"] = metadata.get("student", "")
-    r = requests.post(f"{GATEWAY}/v1/chat/completions",
-                      headers={"Authorization": f"Bearer {KEY}", **(headers or {})},
-                      json=body, timeout=120)
-    r.raise_for_status()
-    content = r.json()["choices"][0]["message"]["content"]
-    if content is None:
+    for _ in range(2):  # argonne-coder sometimes sends an empty reply, so ask once more
+        r = requests.post(f"{GATEWAY}/v1/chat/completions",
+                          headers={"Authorization": f"Bearer {KEY}", **(headers or {})},
+                          json=body, timeout=120)
+        r.raise_for_status()
+        choice = r.json()["choices"][0]
+        content = choice["message"]["content"]
+        if content or choice["finish_reason"] == "length":
+            break
+    if not content:
         raise RuntimeError(
-            "model returned no text — usually max_tokens was consumed by "
-            "reasoning before the reply; retry with a larger max_tokens")
+            f"model returned no text (finish_reason: {choice['finish_reason']}). "
+            "If that says length, reasoning used up max_tokens before the reply: "
+            "retry with a larger max_tokens. Otherwise run it again or try another model")
     return content
